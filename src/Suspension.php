@@ -56,22 +56,17 @@ final class Suspension
                 $clock,
                 $result->unwrap(),
             );
-        } else if (
-            $this->kind instanceof Halt &&
-            $result instanceof Wait\Time
-        ) {
-            $next = $this->kind->next(
-                $clock,
-                $result->unwrap(),
-            );
-        } else if (
-            $this->kind instanceof Halt &&
-            $result instanceof Wait\IO
-        ) {
-            $next = $this->kind->next(
-                $clock,
-                $result->toTime()->unwrap(),
-            );
+        } else if ($this->kind instanceof Halt) {
+            $next = match (true) {
+                $result instanceof Wait\Time => $this->kind->next(
+                    $clock,
+                    $result->unwrap(),
+                ),
+                $result instanceof Wait\IO => $this->kind->next(
+                    $clock,
+                    $result->toTime()->unwrap(),
+                ),
+            };
         } else {
             // If this case is reached then the implementation of self::fold()
             // is invalid. If a suspension is of the IO kind then the fold
@@ -91,7 +86,7 @@ final class Suspension
      * @psalm-mutation-free
      */
     #[\NoDiscard]
-    public function fold(Watch|Period|null $wait): Watch|Period|null
+    public function fold(Watch|Period|null $wait): Watch|Period
     {
         if (\is_null($wait)) {
             return match (true) {
