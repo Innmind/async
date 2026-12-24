@@ -30,6 +30,8 @@ final class Suspended
 
     /**
      * @psalm-pure
+     *
+     * @return self<mixed>
      */
     #[\NoDiscard]
     public static function of(
